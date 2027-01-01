@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PromptStudio AI — Stylish Photo Prompt Gallery</title>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar & smooth transitions */
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Instagram 4:5 Post Aspect Ratio Fallback */
+    .ig-ratio {
+      aspect-ratio: 4 / 5;
+    }
+
+    /* Subtle animated shimmer for lazy-loading images */
+    .img-skeleton {
+      background: linear-gradient(90deg, rgba(148,163,184,0.12) 25%, rgba(148,163,184,0.22) 50%, rgba(148,163,184,0.12) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.6s infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Ad slot subtle diagonal stripe pattern */
+    .ad-slot {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(99, 102, 241, 0.04),
+        rgba(99, 102, 241, 0.04) 10px,
+        transparent 10px,
+        transparent 20px
+      );
+    }
+
+    /* Glass card effect */
+    .glass-nav {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* Card hover zoom */
+    .prompt-card:hover .prompt-img {
+      transform: scale(1.06);
+    }
+
+    /* Toast animation */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-show {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#09090b] dark:text-slate-100 min-h-screen transition-colors duration-300">
+
+  <!-- ==================== STICKY HEADER / NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 glass-nav bg-white/80 dark:bg-[#09090b]/80 border-b border-slate-200/80 dark:border-zinc-800/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand Logo -->
+        <a href="#gallery" onclick="navigateToGallery(); return false;" class="flex items-center gap-2.5 shrink-0 group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <span class="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">PromptStudio</span>
+            <span class="block text-[10px] font-medium text-slate-500 dark:text-zinc-400 tracking-wide uppercase">AI Photo Prompts</span>
+          </div>
+        </a>
+
+        <!-- Search Bar (Desktop & Tablet) -->
+        <div class="hidden md:flex flex-1 max-w-lg mx-4 relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input
+            id="searchInputDesktop"
+            type="text"
+            placeholder="Search prompts... (e.g. stylish, cinematic, kurta, pose)"
+            oninput="handleSearch(this.value)"
+            class="w-full pl-10 pr-9 py-2 text-sm rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+          />
+          <button id="clearSearchDesktop" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 p-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Right Actions -->
+        <div class="flex items-center gap-2">
+          <!-- Saved Favorites Quick Button -->
+          <button
+            onclick="filterByCategory('Saved')"
+            class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-pink-500/50 text-slate-600 dark:text-zinc-300 transition-colors"
+            title="Saved Prompts"
+            aria-label="Saved Prompts"
+          >
+            <svg class="w-4 h-4 text-pink-500" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <span id="savedBadgeCount" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-pink-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button
+            onclick="toggleTheme()"
+            class="p-2.5 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-indigo-500/50 text-slate-600 dark:text-zinc-300 transition-colors"
+            title="Toggle Dark / Light Mode"
+            aria-label="Toggle Theme"
+          >
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg class="w-4 h-4 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Search Bar -->
+      <div class="md:hidden pb-3">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input
+            id="searchInputMobile"
+            type="text"
+            placeholder="Search prompts... (stylish, pose, cinematic)"
+            oninput="handleSearch(this.value)"
+            class="w-full pl-10 pr-9 py-2 text-sm rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500"
+          />
+          <button id="clearSearchMobile" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 p-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN GALLERY VIEW ==================== -->
+  <main id="galleryView" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7">
+
+    <!-- Compact Hero Intro Banner -->
+    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 p-5 sm:p-8 text-white shadow-xl shadow-indigo-500/15 mb-6">
+      <div class="absolute -top-20 -right-20 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-20 -left-20 w-64 h-64 bg-pink-300/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-semibold mb-3 border border-white/20">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            50+ Trending AI Photo Prompts • Google Drive Powered
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+            Apni Photo Ko Banaye <span class="underline decoration-pink-300 decoration-wavy underline-offset-4">Stylish & Viral</span>
+          </h1>
+          <p class="mt-2 text-sm sm:text-base text-white/85 leading-relaxed">
+            Kisi bhi image par click karein, full prompt copy karein, aur Gemini, ChatGPT, Midjourney ya Leonardo AI me apni dream stylish photo generate karein.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <div class="px-4 py-2.5 rounded-xl bg-white/15 backdrop-blur border border-white/20 text-center">
+            <div class="text-xl font-extrabold">50+</div>
+            <div class="text-[10px] uppercase tracking-wider text-white/80">Prompts</div>
+          </div>
+          <div class="px-4 py-2.5 rounded-xl bg-white/15 backdrop-blur border border-white/20 text-center">
+            <div class="text-xl font-extrabold">4:5</div>
+            <div class="text-[10px] uppercase tracking-wider text-white/80">Insta Size</div>
+          </div>
+          <div class="px-4 py-2.5 rounded-xl bg-white/15 backdrop-blur border border-white/20 text-center">
+            <div class="text-xl font-extrabold">1-Click</div>
+            <div class="text-[10px] uppercase tracking-wider text-white/80">Copy</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TOP LEADERBOARD AD SPACE ==================== -->
+    <div class="mb-6">
+      <div class="ad-slot rounded-2xl border border-dashed border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900/60 p-4 flex flex-col sm:flex-row items-center justify-between gap-3 min-h-[90px]">
+        <div class="flex items-center gap-3">
+          <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest rounded-md bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400">Advertisement</span>
+          <div class="text-xs sm:text-sm text-slate-600 dark:text-zinc-400">
+            <span class="font-semibold text-slate-800 dark:text-zinc-200">Leaderboard Ad Space (728 × 90 / Responsive)</span> — Apna Google AdSense code yahan paste karein.
+          </div>
+        </div>
+        <span class="text-[11px] font-medium px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 shrink-0">Ad Slot #1</span>
+      </div>
+    </div>
+
+    <!-- ==================== CATEGORY FILTER PILLS ==================== -->
+    <div class="flex items-center justify-between gap-3 mb-5">
+      <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 w-full">
+        <!-- Pills injected by JS -->
+      </div>
+    </div>
+
+    <!-- Results Count Bar -->
+    <div class="flex items-center justify-between text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mb-4 px-0.5">
+      <span id="resultsCount">Showing 25 of 50 prompts</span>
+      <span class="hidden sm:inline-flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+        Instagram 4:5 Post Ratio • Fast Lazy Load
+      </span>
+    </div>
+
+    <!-- ==================== 50-IMAGE INSTAGRAM GRID ==================== -->
+    <div id="promptGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+      <!-- Prompt Cards & In-Feed Native Ad Slots injected by JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden py-16 text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 dark:bg-zinc-900 flex items-center justify-center text-slate-400">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-800 dark:text-zinc-200">Koi prompt nahi mila</h3>
+      <p class="text-sm text-slate-500 dark:text-zinc-400 mt-1">Search keyword ya category filter change karke try karein.</p>
+      <button onclick="resetFilters()" class="mt-4 px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500 transition-colors">
+        Show All 50 Prompts
+      </button>
+    </div>
+
+    <!-- Load More Buttons -->
+    <div id="loadMoreWrap" class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <button
+        id="loadMoreBtn"
+        onclick="loadMorePrompts()"
+        class="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-sm font-semibold shadow-lg shadow-indigo-500/20 transition-all active:scale-95"
+      >
+        Load More Prompts
+      </button>
+      <button
+        id="showAllBtn"
+        onclick="showAllPrompts()"
+        class="px-5 py-3 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-indigo-500/50 text-sm font-semibold transition-all"
+      >
+        Show All 50
+      </button>
+    </div>
+
+    <!-- ==================== FOOTER AD SPACE ==================== -->
+    <div class="mt-10">
+      <div class="ad-slot rounded-2xl border border-dashed border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900/60 p-6 text-center min-h-[110px] flex flex-col items-center justify-center gap-2">
+        <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest rounded-md bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400">Advertisement / Ad Space</span>
+        <p class="text-sm font-semibold text-slate-700 dark:text-zinc-300">Footer Responsive Banner Ad (970 × 90 / 320 × 100 Mobile)</p>
+        <p class="text-xs text-slate-500 dark:text-zinc-500">Is block ke andar apna AdSense ya Sponsorship banner code lagayein.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== PROMPT DETAIL VIEW (OPENS ON CLICK) ==================== -->
+  <section id="detailView" class="hidden max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
+    <!-- Top Back Button Row -->
+    <div class="flex items-center justify-between gap-3 mb-5">
+      <button
+        onclick="navigateToGallery()"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-indigo-500/50 text-sm font-semibold transition-all active:scale-95"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+        </svg>
+        Back to Gallery
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="detailSaveBtn"
+          onclick="toggleSaveCurrent()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-sm font-semibold transition-all"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+          <span id="detailSaveText">Save</span>
+        </button>
+        <button
+          onclick="shareCurrentPrompt()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-indigo-500/50 text-sm font-semibold transition-all"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+          </svg>
+          <span class="hidden sm:inline">Share Link</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Detail Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+      <!-- Left: Large Instagram 4:5 Preview Image -->
+      <div class="lg:col-span-5">
+        <div class="sticky top-24">
+          <div class="ig-ratio w-full rounded-2xl overflow-hidden bg-slate-200 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-2xl shadow-black/10 dark:shadow-black/50 relative">
+            <img id="detailImage" src="" alt="Prompt Preview" class="w-full h-full object-cover" />
+            <div class="absolute top-3 left-3 flex items-center gap-2">
+              <span id="detailCategoryBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-black/60 text-white backdrop-blur-md">Category</span>
+            </div>
+            <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/60 text-white/90 text-[11px] font-medium backdrop-blur-md">
+              4:5 Instagram Ratio
+            </div>
+          </div>
+          <!-- Image Source Indicator -->
+          <p class="mt-2.5 text-[11px] text-center text-slate-400 dark:text-zinc-500">
+            Powered by Fast Google Drive Direct Thumbnail Engine
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: Prompt Box, Copy Button, Tips & Ad Spaces -->
+      <div class="lg:col-span-7 flex flex-col gap-5">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span id="detailIdBadge" class="text-xs font-bold text-indigo-500 dark:text-indigo-400">#PROMPT-01</span>
+            <span class="text-slate-300 dark:text-zinc-700">•</span>
+            <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400">Trending Style</span>
+          </div>
+          <h2 id="detailTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Prompt Title</h2>
+          <div id="detailTags" class="flex flex-wrap gap-1.5 mt-3">
+            <!-- AI tool tags injected by JS -->
+          </div>
+        </div>
+
+        <!-- FULL COPYABLE PROMPT BOX -->
+        <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-bold flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+              Full Image Prompt (Ready to Copy)
+            </h3>
+            <span class="text-[11px] text-slate-400 dark:text-zinc-500 font-medium">Paste in Gemini / ChatGPT / Midjourney</span>
+          </div>
+
+          <div
+            id="detailPromptText"
+            class="p-4 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm sm:text-[15px] leading-relaxed text-slate-700 dark:text-zinc-200 select-all font-normal"
+          ></div>
+
+          <!-- Prominent Copy Button -->
+          <div class="mt-4 flex flex-col sm:flex-row gap-3">
+            <button
+              id="copyPromptBtn"
+              onclick="copyDetailPrompt()"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition-all active:scale-[0.98]"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              Copy Prompt
+            </button>
+            <button
+              onclick="copyNegativePrompt()"
+              class="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-sm font-semibold transition-colors"
+            >
+              Copy Negative Prompt
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== DETAIL PAGE AD SPACE #1 (Below Copy Button) ==================== -->
+        <div class="ad-slot rounded-2xl border border-dashed border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900/60 p-5 text-center min-h-[120px] flex flex-col items-center justify-center gap-1.5">
+          <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest rounded-md bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400">Advertisement</span>
+          <p class="text-sm font-semibold text-slate-700 dark:text-zinc-200">Detail Page High-CTR Ad Space (In-Article / 336×280)</p>
+          <p class="text-xs text-slate-500 dark:text-zinc-500">Yahan Google AdSense ya affiliate banner lagakar best revenue paayein.</p>
+        </div>
+
+        <!-- Negative Prompt & Tips Box -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-rose-500 mb-2">Negative Prompt</h4>
+            <p id="detailNegativePrompt" class="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed"></p>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-500 mb-2">Recommended Settings</h4>
+            <ul class="text-xs text-slate-600 dark:text-zinc-400 space-y-1.5">
+              <li>• Aspect Ratio: <strong class="text-slate-800 dark:text-zinc-200">4:5 (Instagram Post)</strong></li>
+              <li>• Quality: <strong class="text-slate-800 dark:text-zinc-200">HD / Photorealistic / 8K</strong></li>
+              <li>• Face Tip: <strong class="text-slate-800 dark:text-zinc-200">"Keep exact same face & expression"</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- ==================== DETAIL PAGE AD SPACE #2 (Bottom Banner) ==================== -->
+        <div class="ad-slot rounded-2xl border border-dashed border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900/60 p-4 text-center min-h-[90px] flex flex-col items-center justify-center gap-1">
+          <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest rounded-md bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400">Advertisement</span>
+          <p class="text-xs font-semibold text-slate-600 dark:text-zinc-300">Detail Bottom Banner Ad Space (Responsive)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Related Prompts Section -->
+    <div class="mt-12 pt-8 border-t border-slate-200 dark:border-zinc-800">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-xl font-extrabold tracking-tight">Related Prompts</h3>
+        <button onclick="navigateToGallery()" class="text-xs font-semibold text-indigo-500 hover:underline">View All 50 →</button>
+      </div>
+      <div id="relatedGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <!-- 4 Related prompt cards injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-12 border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-left">
+        <span class="font-extrabold text-base bg-gradient-to-r from-indigo-500 to-pink-500 bg-clip-text text-transparent">PromptStudio AI</span>
+        <p class="text-xs text-slate-500 dark:text-zinc-400 mt-1">© 2026 PromptStudio AI • Ultra-fast AI Photo Prompt Gallery with Google Drive Image Support.</p>
+      </div>
+      <div class="flex items-center gap-4 text-xs font-medium text-slate-500 dark:text-zinc-400">
+        <a href="product.html" class="hover:text-indigo-500 transition-colors">Product Code</a>
+        <button onclick="filterByCategory('All')" class="hover:text-indigo-500 transition-colors">All 50 Prompts</button>
+        <button onclick="filterByCategory('Saved')" class="hover:text-indigo-500 transition-colors">Saved</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- product.html ka saara product data isi hidden iframe se aata hai -->
+  <iframe id="productSource" src="product.html" class="hidden" title="Product data" aria-hidden="true"></iframe>
+
+  <!-- Scroll To Top Button -->
+  <button
+    id="scrollTopBtn"
+    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    class="hidden fixed bottom-5 right-5 z-30 p-3 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white shadow-xl shadow-indigo-500/30 transition-all active:scale-95"
+    aria-label="Scroll to top"
+  >
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+    </svg>
+  </button>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold shadow-2xl flex items-center gap-2">
+    <svg class="w-4 h-4 text-emerald-400 dark:text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    <span id="toastMsg">Prompt Copied!</span>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    /**
+     * ====================================================================
+     * GOOGLE DRIVE LINK CONVERTER HELPER
+     * ====================================================================
+     * Koi bhi normal Google Drive share link paste karein jaise:
+     * "https://drive.google.com/file/d/FILE_ID/view?usp=sharing"
+     * Ye function usko automatically fast direct image link me badal dega:
+     * "https://drive.google.com/thumbnail?id=FILE_ID&sz=w1000"
+     */
+    function convertGoogleDriveUrl(url) {
+      if (!url) return '';
+      const trimmed = url.trim();
+      // Pattern 1: /file/d/FILE_ID/
+      const match1 = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (match1 && match1[1]) {
+        return `https://drive.google.com/thumbnail?id=${match1[1]}&sz=w1000`;
+      }
+      // Pattern 2: ?id=FILE_ID or &id=FILE_ID
+      const match2 = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (match2 && match2[1] && trimmed.includes('drive.google.com')) {
+        return `https://drive.google.com/thumbnail?id=${match2[1]}&sz=w1000`;
+      }
+      // Normal image URL (Unsplash, Pexels, custom CDN, etc.)
+      return trimmed;
+    }
+
+    const CATEGORIES = ['All', 'Stylish Poses', 'Portrait', 'Cinematic', 'Traditional', 'Street Style', 'Aesthetic', 'Saved'];
+    const DEFAULT_NEGATIVE = 'blurry, low quality, distorted face, extra fingers, bad anatomy, watermark, text, logo, oversaturated, cartoon, plastic skin, deformed hands';
+
+    // Product data (promptsData) ab product.html se iframe ke zariye aata hai
+    let promptsData = [];
+
+    // ==================== APP STATE ====================
+    let activeCategory = 'All';
+    let searchQuery = '';
+    let visibleCount = 25;
+    let currentDetailId = null;
+    let savedIds = JSON.parse(localStorage.getItem('promptstudio_saved') || '[]');
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      renderCategoryPills();
+      updateSavedBadge();
+    });
+
+    // ==================== PRODUCT DATA (product.html se) ====================
+    // product.html ek hidden iframe me load hoti hai; load hone par wahan se data mangte hain
+    const productFrame = document.getElementById('productSource');
+    productFrame.addEventListener('load', () => {
+      productFrame.contentWindow.postMessage({ type: 'get-prompts' }, '*');
+    });
+    window.addEventListener('message', (e) => {
+      if (e.source !== productFrame.contentWindow || !e.data || e.data.type !== 'prompts') return;
+      promptsData = e.data.data;
+      handleRoute();
+    });
+
+    window.addEventListener('hashchange', handleRoute);
+
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('scrollTopBtn');
+      if (window.scrollY > 400) btn.classList.remove('hidden');
+      else btn.classList.add('hidden');
+    });
+
+    // ==================== THEME TOGGLE ====================
+    function initTheme() {
+      const stored = localStorage.getItem('promptstudio_theme');
+      if (stored === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('promptstudio_theme', isDark ? 'dark' : 'light');
+    }
+
+    // ==================== ROUTING (SPA HASH ROUTER) ====================
+    function handleRoute() {
+      const hash = window.location.hash;
+      if (hash.startsWith('#prompt/')) {
+        const id = parseInt(hash.replace('#prompt/', ''), 10);
+        const item = promptsData.find(p => p.id === id);
+        if (item) {
+          openDetailView(item);
+          return;
+        }
+      }
+      showGalleryView();
+    }
+
+    function navigateToPrompt(id) {
+      window.location.hash = `#prompt/${id}`;
+    }
+
+    function navigateToGallery() {
+      window.location.hash = '#gallery';
+      showGalleryView();
+    }
+
+    function showGalleryView() {
+      document.getElementById('detailView').classList.add('hidden');
+      document.getElementById('galleryView').classList.remove('hidden');
+      renderGallery();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== FILTERING & RENDERING ====================
+    function renderCategoryPills() {
+      const container = document.getElementById('categoryPills');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = activeCategory === cat;
+        const label = cat === 'Saved' ? `♥ Saved (${savedIds.length})` : cat;
+        return `
+          <button
+            onclick="filterByCategory('${cat}')"
+            class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all border ${
+              isActive
+                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white border-transparent shadow-md shadow-indigo-500/20'
+                : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-zinc-800 hover:border-indigo-500/40'
+            }"
+          >
+            ${label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function filterByCategory(cat) {
+      activeCategory = cat;
+      visibleCount = 25;
+      if (document.getElementById('detailView').classList.contains('hidden') === false) {
+        navigateToGallery();
+      }
+      renderCategoryPills();
+      renderGallery();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val.trim().toLowerCase();
+      document.getElementById('searchInputDesktop').value = val;
+      document.getElementById('searchInputMobile').value = val;
+      document.getElementById('clearSearchDesktop').classList.toggle('hidden', !val);
+      document.getElementById('clearSearchMobile').classList.toggle('hidden', !val);
+      if (document.getElementById('detailView').classList.contains('hidden') === false) {
+        navigateToGallery();
+      }
+      renderGallery();
+    }
+
+    function clearSearch() {
+      handleSearch('');
+    }
+
+    function resetFilters() {
+      activeCategory = 'All';
+      visibleCount = 25;
+      handleSearch('');
+      renderCategoryPills();
+    }
+
+    function getFilteredPrompts() {
+      return promptsData.filter(item => {
+        const matchesCat =
+          activeCategory === 'All'
+            ? true
+            : activeCategory === 'Saved'
+              ? savedIds.includes(item.id)
+              : item.category === activeCategory;
+        if (!matchesCat) return false;
+        if (!searchQuery) return true;
+        return (
+          item.title.toLowerCase().includes(searchQuery) ||
+          item.category.toLowerCase().includes(searchQuery) ||
+          item.prompt.toLowerCase().includes(searchQuery) ||
+          item.tags.some(t => t.toLowerCase().includes(searchQuery))
+        );
+      });
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('promptGrid');
+      const empty = document.getElementById('emptyState');
+      const loadMoreWrap = document.getElementById('loadMoreWrap');
+      const resultsCount = document.getElementById('resultsCount');
+
+      const filtered = getFilteredPrompts();
+      const slice = filtered.slice(0, visibleCount);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        loadMoreWrap.classList.add('hidden');
+        resultsCount.textContent = '0 prompts found';
+        return;
+      }
+
+      empty.classList.add('hidden');
+      resultsCount.textContent = `Showing ${slice.length} of ${filtered.length} prompts`;
+
+      let html = '';
+      slice.forEach((item, index) => {
+        const imgUrl = convertGoogleDriveUrl(item.image);
+        const isSaved = savedIds.includes(item.id);
+        const fallbackUrl = `https://placehold.co/800x1000/1e1b4b/e0e7ff?text=${encodeURIComponent(item.title)}`;
+
+        html += `
+          <article
+            onclick="navigateToPrompt(${item.id})"
+            class="prompt-card group relative ig-ratio rounded-2xl overflow-hidden bg-slate-200 dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800/80 cursor-pointer shadow-sm hover:shadow-xl hover:shadow-indigo-500/10 transition-all duration-300 img-skeleton"
+          >
+            <img
+              src="${imgUrl}"
+              alt="${item.title}"
+              loading="lazy"
+              onerror="this.onerror=null; this.src='${fallbackUrl}';"
+              class="prompt-img w-full h-full object-cover transition-transform duration-500 ease-out"
+            />
+            <!-- Gradient Overlay -->
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent opacity-90 sm:opacity-75 group-hover:opacity-100 transition-opacity"></div>
+
+            <!-- Top Row: Category & Save Heart -->
+            <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1">
+              <span class="px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-white text-[10px] font-semibold tracking-wide truncate max-w-[75%]">
+                ${item.category}
+              </span>
+              <button
+                onclick="event.stopPropagation(); toggleSave(${item.id});"
+                class="w-7 h-7 rounded-full bg-black/50 backdrop-blur-md flex items-center justify-center hover:scale-110 transition-transform"
+                aria-label="Save prompt"
+              >
+                <svg class="w-3.5 h-3.5 ${isSaved ? 'text-pink-500 fill-pink-500' : 'text-white'}" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Bottom Info -->
+            <div class="absolute bottom-0 inset-x-0 p-3 flex flex-col gap-1">
+              <h3 class="text-white font-bold text-xs sm:text-sm leading-snug line-clamp-1">${item.title}</h3>
+              <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-white/80 font-medium">
+                <span>#${String(item.id).padStart(2, '0')}</span>
+                <span class="inline-flex items-center gap-1 text-indigo-300 group-hover:translate-x-0.5 transition-transform">
+                  View Prompt
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </span>
+              </div>
+            </div>
+          </article>
+        `;
+
+        // Insert In-Feed Native Ad Banner after item #10 and item #25
+        if ((index === 9 || index === 24) && activeCategory === 'All' && !searchQuery) {
+          html += `
+            <div class="col-span-2 sm:col-span-3 lg:col-span-4 xl:col-span-5 ad-slot rounded-2xl border border-dashed border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900/60 p-4 flex flex-col sm:flex-row items-center justify-between gap-2 my-1">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest rounded-md bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400">Ad Space</span>
+                <span class="text-xs sm:text-sm font-medium text-slate-600 dark:text-zinc-300">In-Feed Native Advertisement Slot (Between Gallery Rows)</span>
+              </div>
+              <span class="text-[11px] text-indigo-500 font-semibold">Sponsor / AdSense</span>
+            </div>
+          `;
+        }
+      });
+
+      grid.innerHTML = html;
+
+      // Load More button visibility
+      const remaining = filtered.length - slice.length;
+      if (remaining > 0) {
+        loadMoreWrap.classList.remove('hidden');
+        document.getElementById('loadMoreBtn').textContent = `Load More (${remaining} remaining)`;
+      } else {
+        loadMoreWrap.classList.add('hidden');
+      }
+    }
+
+    function loadMorePrompts() {
+      visibleCount += 15;
+      renderGallery();
+    }
+
+    function showAllPrompts() {
+      visibleCount = promptsData.length;
+      renderGallery();
+    }
+
+    // ==================== DETAIL VIEW ====================
+    function openDetailView(item) {
+      currentDetailId = item.id;
+      document.getElementById('galleryView').classList.add('hidden');
+      document.getElementById('detailView').classList.remove('hidden');
+
+      const imgUrl = convertGoogleDriveUrl(item.image);
+      const fallbackUrl = `https://placehold.co/800x1000/1e1b4b/e0e7ff?text=${encodeURIComponent(item.title)}`;
+      const imgEl = document.getElementById('detailImage');
+      imgEl.onerror = () => { imgEl.src = fallbackUrl; };
+      imgEl.src = imgUrl;
+
+      document.getElementById('detailCategoryBadge').textContent = item.category;
+      document.getElementById('detailIdBadge').textContent = `#PROMPT-${String(item.id).padStart(2, '0')}`;
+      document.getElementById('detailTitle').textContent = item.title;
+      document.getElementById('detailPromptText').textContent = item.prompt;
+      document.getElementById('detailNegativePrompt').textContent = DEFAULT_NEGATIVE;
+
+      document.getElementById('detailTags').innerHTML = item.tags.map(tag => `
+        <span class="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 text-[11px] font-semibold">
+          ${tag}
+        </span>
+      `).join('');
+
+      updateDetailSaveButton();
+      renderRelatedPrompts(item);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderRelatedPrompts(current) {
+      const related = promptsData
+        .filter(p => p.id !== current.id)
+        .sort((a, b) => (b.category === current.category ? 1 : 0) - (a.category === current.category ? 1 : 0))
+        .slice(0, 4);
+
+      document.getElementById('relatedGrid').innerHTML = related.map(item => `
+        <article
+          onclick="navigateToPrompt(${item.id})"
+          class="prompt-card group relative ig-ratio rounded-2xl overflow-hidden bg-slate-200 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 cursor-pointer"
+        >
+          <img
+            src="${convertGoogleDriveUrl(item.image)}"
+            alt="${item.title}"
+            loading="lazy"
+            class="prompt-img w-full h-full object-cover transition-transform duration-500"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+          <div class="absolute bottom-0 inset-x-0 p-3">
+            <span class="text-[10px] text-indigo-300 font-semibold">${item.category}</span>
+            <h4 class="text-white text-xs sm:text-sm font-bold line-clamp-1">${item.title}</h4>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // ==================== SAVE / FAVORITES (LOCALSTORAGE) ====================
+    function toggleSave(id) {
+      if (savedIds.includes(id)) {
+        savedIds = savedIds.filter(x => x !== id);
+        showToast('Removed from Saved');
+      } else {
+        savedIds.push(id);
+        showToast('Saved to Favorites!');
+      }
+      localStorage.setItem('promptstudio_saved', JSON.stringify(savedIds));
+      updateSavedBadge();
+      renderCategoryPills();
+      renderGallery();
+      if (currentDetailId === id) updateDetailSaveButton();
+    }
+
+    function toggleSaveCurrent() {
+      if (currentDetailId) toggleSave(currentDetailId);
+    }
+
+    function updateDetailSaveButton() {
+      const btn = document.getElementById('detailSaveBtn');
+      const txt = document.getElementById('detailSaveText');
+      const isSaved = savedIds.includes(currentDetailId);
+      txt.textContent = isSaved ? 'Saved' : 'Save';
+      btn.classList.toggle('text-pink-500', isSaved);
+      btn.classList.toggle('border-pink-500/50', isSaved);
+      const svg = btn.querySelector('svg');
+      svg.setAttribute('fill', isSaved ? 'currentColor' : 'none');
+    }
+
+    function updateSavedBadge() {
+      const badge = document.getElementById('savedBadgeCount');
+      if (savedIds.length > 0) {
+        badge.textContent = savedIds.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // ==================== CLIPBOARD COPY (IFRAME SAFE) ====================
+    function copyTextToClipboard(text, successMessage) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMessage);
+      } catch (e) {
+        showToast('Copy failed — please select manually');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyDetailPrompt() {
+      const text = document.getElementById('detailPromptText').textContent;
+      copyTextToClipboard(text, 'Prompt Copied! Paste in AI tool');
+    }
+
+    function copyNegativePrompt() {
+      copyTextToClipboard(DEFAULT_NEGATIVE, 'Negative Prompt Copied!');
+    }
+
+    function shareCurrentPrompt() {
+      copyTextToClipboard(window.location.href, 'Prompt Link Copied!');
+    }
+
+    // ==================== TOAST ====================
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden', 'toast-show');
+      void toast.offsetWidth;
+      toast.classList.add('toast-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+  </script>
+</body>
+</html>

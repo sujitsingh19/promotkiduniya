@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Code Copy | PromptStudio AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes toastIn { from { opacity: 0; } to { opacity: 1; } }
+    .toast-show { animation: toastIn 0.2s ease-out; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-extrabold bg-gradient-to-r from-indigo-500 to-pink-500 bg-clip-text text-transparent">Product Code Copy</h1>
+        <p class="text-xs text-slate-500">Drive link se naya product code banayein, ya existing product ka code copy karein.</p>
+      </div>
+      <a href="product.html" class="text-xs font-semibold text-indigo-500 hover:underline whitespace-nowrap">Product List →</a>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Naya product code -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+      <h2 class="text-base font-bold">Naya Product Code</h2>
+      <p class="text-xs text-slate-500 mb-4">Drive ka share link paste karein aur ready-to-use code copy karein.</p>
+
+      <div class="space-y-4">
+        <div>
+          <label for="driveInput" class="block text-xs font-semibold mb-1.5">Google Drive Share Link</label>
+          <input id="driveInput" type="text" oninput="updateDrivePreview()" placeholder="https://drive.google.com/file/d/1ABCxyz123.../view?usp=sharing" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+          <p class="text-[11px] text-slate-500 mt-1">Drive file access ko <strong>"Anyone with the link"</strong> par rakhein.</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="titleInput" class="block text-xs font-semibold mb-1.5">Title</label>
+            <input id="titleInput" type="text" oninput="updateDrivePreview()" placeholder="e.g. Royal Black Kurta Pose" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+          </div>
+          <div>
+            <label for="categoryInput" class="block text-xs font-semibold mb-1.5">Category</label>
+            <select id="categoryInput" onchange="updateDrivePreview()" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+              <option value="Stylish Poses">Stylish Poses</option>
+              <option value="Portrait">Portrait</option>
+              <option value="Cinematic">Cinematic</option>
+              <option value="Traditional">Traditional</option>
+              <option value="Street Style">Street Style</option>
+              <option value="Aesthetic">Aesthetic</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="promptInput" class="block text-xs font-semibold mb-1.5">Prompt Text</label>
+          <textarea id="promptInput" rows="3" oninput="updateDrivePreview()" placeholder="Apna full AI image prompt yahan likhein..." class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">Direct Image Link</label>
+          <code id="directUrl" class="block text-xs break-all p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700">Paste a Google Drive link above...</code>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Ye line product.html me paste karein</span>
+            <button onclick="copyNewCode()" class="text-xs font-semibold text-indigo-500 hover:underline">Copy Code</button>
+          </div>
+          <pre id="newCodeOutput" class="p-3.5 rounded-xl bg-slate-900 text-emerald-400 text-xs overflow-x-auto leading-relaxed"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Existing products ka code -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+      <div class="flex items-center justify-between mb-1">
+        <h2 class="text-base font-bold">Existing Products ka Code</h2>
+        <span id="productCount" class="text-xs text-slate-500"></span>
+      </div>
+      <p id="loadingNote" class="text-xs text-slate-500 mb-2">Products load ho rahe hain...</p>
+      <ul id="productList" class="divide-y divide-slate-200"></ul>
+    </section>
+
+  </main>
+
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-full bg-slate-900 text-white text-sm font-semibold shadow-xl">
+    <span id="toastMsg"></span>
+  </div>
+
+  <!-- product.html ka data isi hidden iframe se aata hai -->
+  <iframe id="productSource" src="product.html" class="hidden" title="Product data" aria-hidden="true"></iframe>
+
+  <script>
+    function convertGoogleDriveUrl(url) {
+      if (!url) return '';
+      const trimmed = url.trim();
+      // Pattern 1: /file/d/FILE_ID/
+      const match1 = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (match1 && match1[1]) {
+        return `https://drive.google.com/thumbnail?id=${match1[1]}&sz=w1000`;
+      }
+      // Pattern 2: ?id=FILE_ID or &id=FILE_ID
+      const match2 = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (match2 && match2[1] && trimmed.includes('drive.google.com')) {
+        return `https://drive.google.com/thumbnail?id=${match2[1]}&sz=w1000`;
+      }
+      // Normal image URL (Unsplash, Pexels, custom CDN, etc.)
+      return trimmed;
+    }
+
+
+    let productCount = 0;
+
+    // ==================== DRIVE LINK CONVERTER ====================
+    function updateDrivePreview() {
+      const rawUrl = document.getElementById('driveInput').value.trim();
+      const title = document.getElementById('titleInput').value.trim() || 'My Stylish Photo Pose';
+      const category = document.getElementById('categoryInput').value;
+      const prompt = document.getElementById('promptInput').value.trim() || 'Ultra-realistic 8K portrait, keep exact same face...';
+
+      document.getElementById('directUrl').textContent = rawUrl ? convertGoogleDriveUrl(rawUrl) : 'Paste a Google Drive link above...';
+
+      const item = {
+        id: productCount + 1,
+        title: title,
+        category: category,
+        image: rawUrl || 'https://drive.google.com/file/d/YOUR_FILE_ID/view?usp=sharing',
+        tags: ['Gemini', 'ChatGPT', 'Midjourney'],
+        prompt: prompt
+      };
+      document.getElementById('newCodeOutput').textContent = 'promptsData.push(' + JSON.stringify(item, null, 2) + ');';
+    }
+
+    function copyNewCode() {
+      copyText(document.getElementById('newCodeOutput').textContent, 'New product code copied!');
+    }
+
+    // ==================== COPY + TOAST ====================
+    function copyText(text, successMessage) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMessage);
+      } catch (e) {
+        showToast('Copy failed, please select manually');
+      }
+      document.body.removeChild(ta);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    // ==================== EXISTING PRODUCTS LIST ====================
+    function renderProductList(products) {
+      productCount = products.length;
+      document.getElementById('productCount').textContent = products.length + ' products';
+      document.getElementById('loadingNote')?.remove();
+
+      const list = document.getElementById('productList');
+      list.innerHTML = '';
+      products.forEach((item) => {
+        const li = document.createElement('li');
+        li.className = 'py-3 flex items-center justify-between gap-3';
+
+        const info = document.createElement('div');
+        info.className = 'min-w-0';
+        const name = document.createElement('p');
+        name.className = 'text-sm font-semibold truncate';
+        name.textContent = '#' + item.id + ' ' + item.title;
+        const meta = document.createElement('p');
+        meta.className = 'text-xs text-slate-500';
+        meta.textContent = item.category;
+        info.append(name, meta);
+
+        const btn = document.createElement('button');
+        btn.className = 'shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-500';
+        btn.textContent = 'Copy Code';
+        btn.addEventListener('click', () => {
+          copyText(JSON.stringify(item, null, 2) + ',', 'Product #' + item.id + ' code copied!');
+        });
+
+        li.append(info, btn);
+        list.appendChild(li);
+      });
+
+      updateDrivePreview();
+    }
+
+    // ==================== PRODUCT DATA (product.html se) ====================
+    // product.html ek hidden iframe me load hoti hai; load hone par wahan se data mangte hain
+    const productFrame = document.getElementById('productSource');
+    productFrame.addEventListener('load', () => {
+      productFrame.contentWindow.postMessage({ type: 'get-prompts' }, '*');
+    });
+    window.addEventListener('message', (e) => {
+      if (e.source !== productFrame.contentWindow || !e.data || e.data.type !== 'prompts') return;
+      renderProductList(e.data.data);
+    });
+
+    updateDrivePreview();
+  </script>
+</body>
+</html>
