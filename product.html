@@ -11,134 +11,34 @@
   <p><a href="index.html">Gallery (index.html)</a> &middot; <a href="productcode.html">Code Copy (productcode.html)</a></p>
 
   <script>
-    // Curated Unsplash portrait/fashion photo IDs for instant stunning demo look
-    const DEMO_PHOTOS = [
-      'photo-1507003211169-0a1dd7228f2d', 'photo-1524504388940-b1c1722653e1', 'photo-1506794778202-cad84cf45f1d',
-      'photo-1534528741775-53994a69daeb', 'photo-1519085360753-af0119f7cbe7', 'photo-1517841905240-472988babdf9',
-      'photo-1500648767791-00dcc994a43e', 'photo-1529626455594-4ff0802cfb7e', 'photo-1488161628813-04466f872be2',
-      'photo-1494790108377-be9c29b29330', 'photo-1539571696357-5a69c17a67c6', 'photo-1515886657613-9f3515b0c78f',
-      'photo-1504257432389-52343af06ae3', 'photo-1531746020798-e6953c6e8e04', 'photo-1501196354995-cbb51c65aaea',
-      'photo-1544005313-94ddf0286df2', 'photo-1492562080023-ab3db95bfbce', 'photo-1524638431109-93d95c968f03',
-      'photo-1513956589380-bad6acb9b9d4', 'photo-1502823403499-6ccfcf4fb453', 'photo-1463453091185-61582044d556',
-      'photo-1517365830460-955ce3ccd263', 'photo-1521119989659-a83eee488004', 'photo-1487412720507-e7ab37603c6f',
-      'photo-1503023345310-bd7c1de61c7d'
-    ];
-
+    // ==========================================
+    // YAHAN APNE PRODUCTS LIKHEIN
+    // Har product ek { ... } block hai.
+    // Blocks ke beech comma (,) zaroor lagayein.
+    // Aakhri product ke baad comma nahi lagana.
+    // ==========================================
     const promptsData = [
       {
         id: 1,
-        title: 'Golden Hour Roof Pose',
+        title: 'Free Fire viral image ',
         category: 'Cinematic',
-        image: `https://images.unsplash.com/${DEMO_PHOTOS[0]}?auto=format&fit=crop&w=800&h=1000&q=80`,
-        tags: ['Gemini', 'Midjourney', 'Leonardo AI'],
-        prompt: 'Ultra-realistic 8K cinematic portrait of a stylish young person standing on a city rooftop at golden hour sunset, warm sunlight hitting the side of the face, soft bokeh skyline behind, wearing an oversized beige linen shirt, relaxed confident pose looking slightly away, shallow depth of field, shot on 85mm lens, natural skin texture, keep exact same face.'
+        image: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjTJbs3ji79ou0bGuQZ5kcyOnvQ8Eh2sjbXkK7o3CyllxH2PKD2ni5sy4AA75m6yQMkE7KQJ-do9g20gGnsYPPyVCajxDe6e5BE8ziCFi_YuI1xHH-_j8iAdmgANcFmxBovZCQXGnx3WpnZl6RbwAvSeuqhTzOB9ixUsoCw7QdvnlsFuv4fplBuvklqv94/s551/Neon_Free_Fire_Gaming_Legend_optimized_500.png',
+        tags: ['Gemini', 'Chatgpt'],
+        prompt: 'CREATE AN ULTRA-REALISTIC CINEMATIC FANTASY POSTER FEATURING A CONFIDENT FREE FIRE BOY CHARACTER WEARING SAME DRESS AND DARK SUNGLASSES, SAME HAIR AND A STYLISH SMILE. DESIGN A DRAMATIC DUAL-PORTRAIT COMPOSITION WITH A LARGE UPPER-BODY PORTRAIT IN THE BACKGROUND, CINEMATIC NEON HIGH LEVEL LIGHTING AND A FULL-BODY SEATED POSE IN THE FOREGROUND ON A LUXURIOUS BROWN LEATHER ARMCHAIR.'
       },
       {
         id: 2,
-        title: 'Neon Cyberpunk Night Look',
-        category: 'Aesthetic',
-        image: `https://images.unsplash.com/${DEMO_PHOTOS[1]}?auto=format&fit=crop&w=800&h=1000&q=80`,
-        tags: ['ChatGPT', 'Gemini', 'Midjourney'],
-        prompt: 'Dramatic night street portrait illuminated by vibrant pink and cyan neon lights, wet asphalt reflections in background, wearing a sleek black leather jacket, candid over-the-shoulder stylish pose, moody cinematic color grading, crisp details, 85mm f/1.4 lens, hyper-realistic photography.'
-      },
-      {
-        id: 3,
-        title: 'Classic Black Suit Studio',
-        category: 'Portrait',
-        image: `https://images.unsplash.com/${DEMO_PHOTOS[2]}?auto=format&fit=crop&w=800&h=1000&q=80`,
-        tags: ['Gemini', 'Leonardo AI'],
-        prompt: 'Editorial fashion studio portrait in a tailored matte black suit with turtleneck, dark charcoal seamless backdrop, soft Rembrandt rim lighting, confident hand-in-pocket pose, sharp eyes, magazine cover quality, Hasselblad medium format photography, ultra-detailed skin and fabric texture.'
-      },
-      {
-        id: 4,
-        title: 'Soft Pastel Window Light',
-        category: 'Aesthetic',
-        image: `https://images.unsplash.com/${DEMO_PHOTOS[3]}?auto=format&fit=crop&w=800&h=1000&q=80`,
-        tags: ['ChatGPT', 'Gemini'],
-        prompt: 'Dreamy aesthetic indoor portrait sitting near a sunlit window with sheer white curtains, soft morning shadows across face, pastel cream outfit, gentle serene smile, film grain Kodak Portra 400 look, 4:5 Instagram ratio, natural beauty photography.'
-      },
-      {
-        id: 5,
-        title: 'Urban Streetwear Hoodie',
-        category: 'Street Style',
-        image: `https://images.unsplash.com/${DEMO_PHOTOS[4]}?auto=format&fit=crop&w=800&h=1000&q=80`,
-        tags: ['Midjourney', 'Gemini'],
-        prompt: 'Stylish urban streetwear photo leaning against a concrete wall with minimal graffiti, wearing an oversized charcoal hoodie, silver chain, trendy sneakers, low-angle heroic framing, natural overcast daylight, crisp editorial look.'
-      },
-      {
-        id: 6,
-        title: 'Royal Ethnic Festive Glow',
-        category: 'Traditional',
-        image: `https://images.unsplash.com/${DEMO_PHOTOS[5]}?auto=format&fit=crop&w=800&h=1000&q=80`,
-        tags: ['Gemini', 'ChatGPT', 'Leonardo AI'],
-        prompt: 'Gorgeous traditional festive portrait wearing richly embroidered ivory and gold attire, warm fairy lights and marigold bokeh background, soft glowing skin, elegant graceful pose, 8K DSLR cinematic depth, royal Indian editorial aesthetic.'
-      },
-      {
-        id: 7,
-        title: 'Monochrome B&W Attitude',
-        category: 'Stylish Poses',
-        image: `https://images.unsplash.com/${DEMO_PHOTOS[6]}?auto=format&fit=crop&w=800&h=1000&q=80`,
-        tags: ['Midjourney', 'Gemini'],
-        prompt: 'High-contrast black and white portrait photography, dramatic side lighting sculpting jawline, wearing crisp white shirt with rolled sleeves, intense confident gaze directly at camera, Leica M11 monochrome style, timeless fine art look.'
-      },
-      {
-        id: 8,
-        title: 'Cafe Coffee Aesthetic',
-        category: 'Aesthetic',
-        image: `https://images.unsplash.com/${DEMO_PHOTOS[7]}?auto=format&fit=crop&w=800&h=1000&q=80`,
-        tags: ['ChatGPT', 'Gemini'],
-        prompt: 'Cozy aesthetic cafe lifestyle photo sitting at a wooden table holding a latte art coffee cup, warm tungsten interior lights, plants and rain-kissed window behind, candid smiling pose, Instagram influencer photography style.'
-      },
-      {
-        id: 9,
-        title: 'Luxury Car Side Lean',
-        category: 'Stylish Poses',
-        image: `https://images.unsplash.com/${DEMO_PHOTOS[8]}?auto=format&fit=crop&w=800&h=1000&q=80`,
-        tags: ['Gemini', 'Midjourney'],
-        prompt: 'Stylish fashion portrait casually leaning against a matte black luxury sports car at dusk, city lights glowing in background, wearing dark sunglasses and bomber jacket, cool confident attitude, cinematic teal and orange color grade.'
-      },
-      {
-        id: 10,
-        title: 'Sunlit Flower Field',
-        category: 'Portrait',
-        image: `https://images.unsplash.com/${DEMO_PHOTOS[9]}?auto=format&fit=crop&w=800&h=1000&q=80`,
-        tags: ['ChatGPT', 'Leonardo AI'],
-        prompt: 'Magical outdoor portrait standing in a blooming meadow during late afternoon sunlight, soft lens flare, flowing neutral outfit, natural wind in hair, warm dreamy bokeh background, 85mm portrait photography.'
+        title: 'Devil Look viral Image',
+        category: 'Attractive',
+        image: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg9Kpa65cXqiokdb_2-XinAe0MpjP5RSihEp71uO6VI3BoO-zV2K63yxnxTC16G6WRmSOWhTac3vGQRNcf-gk-QvSRU2Zvr1VONJXr10UB4kTkVT9zN31jS3X8Qs5xa82Q5U-Q3wMdHwxGgTTbpNXqNg-d4yK5K4FvRaORYNeSIzDYwAaTlM1NBvbXfooo/s570/162e6703-83b3-4282-b430-4409758ba7da_optimized_500.png',
+        tags: ['ChatGPT'],
+        prompt: 'Use the uploaded reference photo for the persons face and keep their exact facial identity, skin tone and age. Create a dark, cinematic mirror selfie with a glowing teal energy effect, STRICTLY 3:4 vertical (Instagram post). The person stands in a very dark room, framed from the head to the upper thighs, body facing the camera and face turned to the right towards the phone they hold up in one hand at face height. The phone is a plain silver smartphone with its rear cameras facing us. The other hand rests at the front trouser pocket. Expression: calm, serious, lips closed. Hair: thick, messy dark curls; for a woman, the same dark curls in a natural longer length. For a man, a short beard and moustache. Outfit: an oversized dark checked flannel shirt with rolled sleeves and an open collar, loose washed jeans, black rectangular sunglasses, a thin silver chain, a chain bracelet, two silver rings and a rectangular silver wristwatch, with a dragon tattoo on the lower forearm; for a woman, the same outfit in a relaxed womens cut. Behind the left shoulder stands a larger shadow version of the same person, almost black, head bowed down to the right, wearing the same shirt and chain, with solid glowing teal eyes. Effect: a bright teal-green neon outline traces the edges of both figures, and thin, smoky ribbons of teal light swirl around them from head to knees, some crossing in front of the shirt and jeans. Setting: a black panelled doorway at the left and a faint grey table edge at the right. Colour: the person, clothes and room are in desaturated black and white, and the teal glow is the only colour. Lighting: low, soft light on the face, with teal rim light on hair, shoulders and arms. Camera: chest height, 50mm look, sharp fabric and hair texture. Mood: mysterious, powerful, controlled. Apart from the shadow double of the same person: no text, no watermark, no logos, no extra people, no distorted hands or faces.'
       }
     ];
 
-    // Auto-populate items 11 to 50 with unique titles, categories, prompts & curated photos
-    const EXTRA_STYLES = [
-      { title: 'Rainy Street Umbrella Vibe', cat: 'Cinematic', prompt: 'Moody rainy evening street portrait holding a transparent umbrella, glowing streetlamp bokeh reflecting on wet road, trench coat, cinematic film still look, 8K ultra-detailed.' },
-      { title: 'Minimalist White Backdrop', cat: 'Portrait', prompt: 'Clean high-fashion minimalist portrait against pure off-white studio wall, soft diffused beauty lighting, crisp denim shirt, natural effortless pose, sharp focus.' },
-      { title: 'Heritage Kurta Courtyard', cat: 'Traditional', prompt: 'Classic traditional portrait in a heritage sandstone courtyard, embroidered pastel kurta, soft warm afternoon sunlight filtering through arches, dignified serene pose.' },
-      { title: 'Downtown Crosswalk Stride', cat: 'Street Style', prompt: 'Dynamic candid street style photo walking across a busy city crosswalk, motion blur background, crisp tailored blazer and sneakers, confident sunglasses look.' },
-      { title: 'Retro 90s Film Flash', cat: 'Aesthetic', prompt: 'Authentic 1990s disposable camera flash aesthetic photo at dusk, subtle grain, vintage denim jacket, candid playful pose, warm nostalgic colors.' },
-      { title: 'Desert Sunset Silhouette', cat: 'Cinematic', prompt: 'Epic golden desert dunes portrait during sunset, warm amber sky, flowing earth-tone scarf, cinematic wide-aperture depth of field, luxury travel magazine vibe.' },
-      { title: 'Sunglasses Mirror Selfie', cat: 'Stylish Poses', prompt: 'Trendy editorial mirror reflection portrait wearing bold designer sunglasses, clean modern interior, soft natural lighting, sharp stylish Instagram post look.' },
-      { title: 'Autumn Park Leaf Bokeh', cat: 'Portrait', prompt: 'Warm autumn portrait surrounded by golden fallen leaves, cozy knit sweater, creamy bokeh forest backdrop, gentle smile, natural sunlight.' },
-      { title: 'Royal Velvet Evening Look', cat: 'Traditional', prompt: 'Regal evening portrait wearing deep emerald velvet traditional attire, subtle golden chandelier bokeh, soft dramatic studio lighting, ultra-refined details.' },
-      { title: 'Rooftop Blue Hour Chill', cat: 'Cinematic', prompt: 'Atmospheric blue hour rooftop portrait with twinkling city lights behind, sleek dark jacket, calm introspective pose, cinema camera 50mm f/1.2 look.' }
-    ];
-
-    for (let i = 11; i <= 50; i++) {
-      const style = EXTRA_STYLES[(i - 11) % EXTRA_STYLES.length];
-      const photoId = DEMO_PHOTOS[i % DEMO_PHOTOS.length];
-      const variantNum = Math.floor((i - 11) / EXTRA_STYLES.length) + 1;
-      promptsData.push({
-        id: i,
-        title: `${style.title}${variantNum > 1 ? ' v' + variantNum : ''}`,
-        category: style.cat,
-        image: `https://images.unsplash.com/${photoId}?auto=format&fit=crop&w=800&h=1000&q=80`,
-        tags: i % 2 === 0 ? ['Gemini', 'Midjourney', 'ChatGPT'] : ['Gemini', 'Leonardo AI'],
-        prompt: `${style.prompt} Keep exact same face and facial features, natural skin pores, balanced studio lighting, 4:5 Instagram post composition, photorealistic masterpiece.`
-      });
-    }
-
-    // Naya product add karne ke liye productcode.html se copy ki hui line yahin paste karein, is line se UPAR
     document.getElementById('totalCount').textContent = promptsData.length;
 
-    // index.html aur productcode.html iframe me is file ko kholte hain, tab hi ye data bhejta hai
+    // Ye hissa hatana mat, isi se gallery ko data milta hai
     window.addEventListener('message', (e) => {
       if (e.data && e.data.type === 'get-prompts' && e.source === window.parent) {
         window.parent.postMessage({ type: 'prompts', data: promptsData }, '*');
