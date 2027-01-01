@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
@@ -610,14 +610,14 @@
     });
 
     // ==================== THEME TOGGLE ====================
-    function initTheme() {
-      const stored = localStorage.getItem('promptstudio_theme');
-      if (stored === 'light') {
-        document.documentElement.classList.remove('dark');
-      } else {
-        document.documentElement.classList.add('dark');
-      }
-    }
+   function initTheme() {
+  const stored = localStorage.getItem('promptstudio_theme');
+  if (stored === 'dark') {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+}
 
     function toggleTheme() {
       const isDark = document.documentElement.classList.toggle('dark');
